@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ChronoShield RT</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#111;color:#eee}
+header{padding:10px 16px;background:#222}
+#banner{padding:8px 16px;font-weight:bold}
+.fix{background:#7a4b00}.qnx{background:#0b4d2a}
+nav button{margin:6px 2px;padding:6px 10px;background:#333;color:#eee;border:0;cursor:pointer}
+nav button.on{background:#06c}
+section{display:none;padding:12px 16px}section.on{display:block}
+table{border-collapse:collapse}td,th{border:1px solid #444;padding:3px 8px;font-size:13px}
+.high{color:#f66}.medium{color:#fb4}.low{color:#9c9}
+pre{white-space:pre-wrap}
+section p{overflow-wrap:anywhere}
+</style></head><body>
+<header><b>ChronoShield RT</b> - Understand timing. Detect failures. Trace the cause.</header>
+<div id="banner"></div>
+<nav id="nav"></nav>
+<section id="overview"></section><section id="tasks"></section>
+<section id="ipc"></section><section id="faults"></section>
+<section id="incidents"></section><section id="graph"></section>
+<section id="timeline"></section><section id="compare"></section>
+<section id="health"></section><section id="export"></section>
+<script>
+const S=["overview","tasks","ipc","faults","incidents","graph","timeline","compare","health","export"];
+const nav=document.getElementById("nav");
+S.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>show(s);b.id="b"+s;nav.appendChild(b)});
+function show(s){S.forEach(x=>{document.getElementById(x).classList.toggle("on",x==s);document.getElementById("b"+x).classList.toggle("on",x==s)});
+ try{history.replaceState(null,"","#"+s)}catch(e){}}
+const deep=(location.hash||"").slice(1);
+show(S.includes(deep)?deep:"overview");
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tbl=(h,rows)=>"<table><tr>"+h.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+esc(x)+"</td>").join("")+"</tr>").join("")+"</table>";
+const showErr=m=>{const el=document.getElementById("banner");el.textContent+=" | JS ERROR: "+m};
+window.addEventListener("error",e=>showErr(e.message));
+window.addEventListener("unhandledrejection",e=>showErr((e.reason&&e.reason.message)||String(e.reason)));
+async function load(){
+ const d=await (await fetch("/api/state")).json();
+ const P=d.presentation===true;
+ const b=document.getElementById("banner");
+ b.className=d.origin=="qnx-target"?"qnx":"fix";
+ b.textContent=d.mode.toUpperCase()+" | origin: "+d.origin+(d.origin=="qnx-target"?" (QNX target-side logger; runs in this repo are QEMU emulation)":"")+(d.origin=="host-fixture"?" | SYNTHETIC host data, NOT a QNX measurement":"")+(P?" | PRESENTATION MODE: performance figures hidden (QNX licence)":"");
+ const g=id=>document.getElementById(id);
+ g("overview").innerHTML="<h3>Overview</h3>"+tbl(["accepted","duplicates","invalid","dropped","out of order","incidents"],[[d.stats.accepted,d.stats.duplicates,d.stats.invalid,d.stats.dropped_overflow,d.stats.out_of_order,d.incidents.length]]);
+ const T=Object.entries(d.tasks);
+ if(P){
+  g("tasks").innerHTML="<h3>Tasks (no performance figures)</h3>"+tbl(["task","jobs","misses","ratio"],T.map(([k,v])=>[k,v.jobs,v.deadline_misses,v.deadline_miss_ratio.toFixed(3)]));
+ }else{
+  g("tasks").innerHTML="<h3>Tasks (ns)</h3>"+tbl(["task","jobs","misses","ratio","exec median","p95","p99","max"],T.map(([k,v])=>[k,v.jobs,v.deadline_misses,v.deadline_miss_ratio.toFixed(3),v.exec_ns.median,v.exec_ns.p95,v.exec_ns.p99,v.exec_ns.max]));
+ }
+ const r=d.ipc.round_trip_ns;
+ if(P){
+  g("ipc").innerHTML="<h3>IPC (no performance figures)</h3>"+tbl(["n","timeouts","round trip"],[[r.n,d.ipc.timeouts,"withheld"]]);
+ }else{
+  g("ipc").innerHTML="<h3>IPC</h3>"+tbl(["n","median","p95","p99","max","timeouts"],[[r.n,r.median,r.p95,r.p99,r.max,d.ipc.timeouts]]);
+ }
+ g("faults").innerHTML="<h3>Faults</h3>"+tbl(["event","name","state"],d.faults.map(f=>["#"+f.seq,f.name,f.state]));
+ g("incidents").innerHTML="<h3>Incidents</h3>"+d.incidents.slice(0,200).map(i=>"<p class='"+esc(i.severity)+"'><b>"+esc(i.id)+"</b> "+esc(i.rule)+" on "+esc(i.component)+" ["+esc(i.evidence_class)+"]<br>evidence: "+esc(JSON.stringify(i.evidence))+"<br>suspected: "+esc(i.suspected_factors.join("; "))+"<br>downstream: "+esc(JSON.stringify(i.downstream))+"<br>recommendation: "+esc(i.recommendation)+"</p>").join("");
+ g("graph").innerHTML="<h3>Dependencies</h3><pre>"+esc(Object.entries(d.graph).map(([a,b])=>a+" -> "+(b.join(", ")||"(none)")).join("\n"))+"</pre>";
+ if(P){
+  g("timeline").innerHTML="<h3>Recent jobs</h3>"+tbl(["task","job","late?"],d.recent.slice(-60).map(j=>[j.task,j.job,j.miss?"MISS":"ok"]));
+ }else{
+  g("timeline").innerHTML="<h3>Recent jobs</h3>"+tbl(["end_ns","task","job","late?"],d.recent.slice(-60).map(j=>[j.end_ns,j.task,j.job,j.end_ns>j.deadline_ns?"MISS":"ok"]));
+ }
+ g("compare").innerHTML="<h3>Before/after</h3><p>Use replay mode: python -m chronoshield report FILE. Comparison API: replay.Replay.compare().</p>";
+ g("health").innerHTML="<h3>Health</h3>"+tbl(["component","jobs","misses"],T.map(([k,v])=>[k,v.jobs,v.deadline_misses]));
+ g("export").innerHTML="<h3>Export</h3><a href='/export.json' style='color:#8cf'>JSON</a> | <a href='/export.csv' style='color:#8cf'>CSV</a>"+(P?"<p>Exports still contain the raw figures. Do not publish them.</p>":"");
+}
+load();setInterval(load,3000);
+</script></body></html>

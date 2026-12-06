@@ -1,0 +1,9 @@
+ChronoShield RT
+Copyright 2026 Ahmed Alsharqwi
+
+This product includes software developed for the QNX Global Hackathon 2026.
+All code in this repository is original work, licensed under the Apache License, Version 2.0.
+
+This repository contains no QNX SDK files, images, libraries or licence material.
+QNX is a trademark of BlackBerry Limited. This project is not affiliated with or endorsed by BlackBerry or QNX.
+Building the target programs requires your own QNX SDP 8.0 and your own licence.
