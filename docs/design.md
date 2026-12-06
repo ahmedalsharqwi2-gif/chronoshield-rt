@@ -1,6 +1,6 @@
 # Design notes (ChronoShield RT)
 
-This file describes how the rules work. It holds no QNX timing or performance results (QNX licence 4.6(i)). The full engineering log with measured tables is kept out of this repository.
+This file describes how the rules work. It holds no measured timing or performance results (QNX licence 4.6(i)). The full engineering log with measured tables is kept out of this repository.
 
 ## Rules and baselines
 - Each run is judged against its own fault-free prefix (after a warm-up window). Per component the engine takes the median and p99 of execution time, latency and scheduling delay, and per IPC pair the round trip.

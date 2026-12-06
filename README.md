@@ -3,7 +3,7 @@
 Real-time observability and fault analysis for QNX 8.0. Understand timing. Detect failures. Trace the cause.
 
 > All results are observations from QNX 8.0 under QEMU software emulation (1 vCPU). They are not hard real-time measurements. The workload is synthetic. No safety or certification claim.
-> QNX licence 4.6(i): this repository publishes no QNX timing or performance results.
+> QNX licence 4.6(i): this repository publishes no measured timing or performance results.
 
 ## Layout
 - `target/`: C sources for the four QNX programs (`cslog`, `sensor`, `controller`, `actuator`) and `cs_run.sh`
