@@ -16,7 +16,7 @@ Real-time observability and fault analysis for QNX 8.0. Understand timing. Detec
 source ~/qnx800/qnxsdp-env.sh      # or: make QNX_SDP=/path/to/qnx800
 cd target && make
 ```
-The Makefile reads `QNX_SDP` (default `/home/sandbox/qnx800`; override it on the command line). Toolchain: qcc `-Vgcc_ntox86_64`, target x86_64, QNX SDP 8.0, QEMU.
+The Makefile reads `QNX_SDP` (default `$(HOME)/qnx800`; override it on the command line). Toolchain: qcc `-Vgcc_ntox86_64`, target x86_64, QNX SDP 8.0, QEMU.
 This repository contains no QNX SDK files, images or licence material.
 
 ## Run a scenario on a QNX 8.0 image
