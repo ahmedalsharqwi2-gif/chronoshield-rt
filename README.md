@@ -15,9 +15,34 @@ Real-time observability and fault analysis for QNX 8.0. Understand timing. Detec
 - `target/`: C sources for the four QNX programs (`cslog`, `sensor`, `controller`, `actuator`) and `cs_run.sh`
 - `chronoshield/`: Python host tools (protocol, store, analysis, replay, fixtures, server, presentation mode)
 - `dashboard/index.html`: local dashboard
-- `tests/test_all.py`: unit tests. On a clean clone the suite reports 51 passed and 19 skipped (measured Dec 9, 2026 on a clean clone). The 19 skipped tests are not failures: each one needs a recorded capture directory that is not in this repository, and each prints its reason in the skip message (`no recorded QNX captures`, `no target captures`, `no round-4 captures`, `no projected captures`). To run them, boot the QNX 8.0 target under QEMU as `docs/design.md` describes so the programs write their JSONL captures into `runs/`, or copy an existing capture set there.
+- `tests/test_all.py`: unit tests. A clean clone reports 51 passed and 19 skipped; the section below lists the four gates behind the skips.
 
-## Build the target (needs your own QNX SDP 8.0 and your own licence)
+## Test suite: what runs, what skips, and why
+On a clean clone the suite reports 51 passed and 19 skipped. Each skipped test needs a capture directory that is not in
+this repository, and it prints that gate in its skip message:
+
+| gate | skipped tests | what it needs |
+|---|---|---|
+| `runs/target/` | 8 | the round-2 captures recorded on the emulated QNX target |
+| `runs/` | 6 | the nine recorded emulation captures of 2026-12-06 |
+| `runs/projected/` | 4 | streams projected by `tools/project_timing.py` onto the revision-5 timing table |
+| `runs/target4/` | 1 | the round-4 captures |
+
+These captures are raw output of QNX tooling and carry nanosecond timestamps, so they are not published here (see the
+licence note at the top and `docs/evidence/README.md`). `python3 -m chronoshield fixture <scenario>` writes a synthetic
+stream that the host tools can read, but a synthetic stream is not a recorded capture: three assertions in
+`RealCaptures` describe what the recorded runs did and do not hold on synthetic data, so the suite is deliberately not
+pointed at one. The counts published in `docs/evidence/r7-counts.md` come from the 2026-12-06 run, not from any synthetic
+stream.
+
+To recompute a count from any stream you have, run the recount tool; it uses the same rule engine and prints the same
+shape of table:
+```
+python3 -m chronoshield fixture message_loss -o /tmp/ml.jsonl   # synthetic example, not QNX output
+python3 tools/recount.py /tmp/ml.jsonl
+```
+
+ (needs your own QNX SDP 8.0 and your own licence)
 ```
 source ~/qnx800/qnxsdp-env.sh      # or: make QNX_SDP=/path/to/qnx800
 cd target && make
