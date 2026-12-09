@@ -2,8 +2,14 @@
 
 Real-time observability and fault analysis for QNX 8.0. Understand timing. Detect failures. Trace the cause.
 
+**Who it is for:** an engineer checking an intermittent miss in the field. The question is not what the CPU is doing, but which job missed, over which IPC path, and what most likely caused it.
+
 > QEMU is emulation, not a real target. All results are observations from QNX 8.0 running under QEMU software emulation (1 vCPU). They are not hard real-time measurements, and nothing here is certified or a safety claim. The workload is synthetic.
 > QNX licence 4.6(i): this repository publishes no measured timing or performance results.
+> There is no AI or model component: every incident comes from deterministic rules over the recorded events.
+
+## How this differs from slogger2 and the system profiler
+`slogger2` gives you a system-wide log stream, and the QNX system profiler gives you CPU, thread and scheduling traces. Both are general-purpose and neither knows your control chain. ChronoShield RT logs its own events from the four programs and judges them against one known chain: which job should have produced which reply, which task should have sent it, and which downstream tasks starved when it did not arrive. Each incident carries an evidence class (measured, observed downstream, or inferred from the dependency graph) and a suspected cause, and most rules compare a run with that run's own fault-free baseline. It does not sample the kernel and it does not replace either tool: it reads the event stream its own logger writes.
 
 ## Layout
 - `target/`: C sources for the four QNX programs (`cslog`, `sensor`, `controller`, `actuator`) and `cs_run.sh`
