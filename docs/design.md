@@ -19,5 +19,12 @@ The target holds a lock across a sleep with mutex protocol PTHREAD_PRIO_NONE, an
 ## Presentation mode
 `--presentation` hides timing figures in evidence fields and in the explanation prose. `--csv` and `--json` are refused with it. Exports without it contain raw figures: do not publish them.
 
+## The controller's early acknowledgement and the chain deadline
+The controller acknowledges the sensor before it runs the control law and before it forwards to the actuator. That is deliberate, and it matters when reading the miss counts.
+
+The sensor's deadline covers one thing: producing a sample and handing it off. It does not cover the control law or the actuator behind it, so the sensor is not marked late for work that belongs to the next two components. The chain's own latency is still measured: the controller's job covers the control law and the forward, and the actuator's job covers the apply. Each component is therefore judged against its own deadline, and a slow actuator shows up as an actuator miss, not as a sensor miss.
+
+What this means for the numbers: a run can be clean at the sensor while the actuator misses, and that is not a defect in the measurement. It also means the sensor's own miss count measures hand-off, not end-to-end control latency. End-to-end latency is not published as a figure (licence 4.6(i)); it is present in the streams the engine reads.
+
 ## Limits
-Emulation only (QEMU, 1 vCPU). Synthetic workload. No hard real-time, safety or certification claim. Not built: secure target-to-host link, overhead study.
+Emulation only (QEMU software emulation, 1 vCPU). Synthetic workload. QEMU is emulation, not a real target: these are observations, not hard real-time measurements, and nothing here is certified or a safety claim. Everything runs locally, on one machine, over the serial link; there is no network path and no remote service. Not built: secure target-to-host link (the transport is plain serial), a separate telemetry-overhead measurement, and a held-out scenario set.

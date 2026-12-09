@@ -2,7 +2,7 @@
 
 Real-time observability and fault analysis for QNX 8.0. Understand timing. Detect failures. Trace the cause.
 
-> All results are observations from QNX 8.0 under QEMU software emulation (1 vCPU). They are not hard real-time measurements. The workload is synthetic. No safety or certification claim.
+> QEMU is emulation, not a real target. All results are observations from QNX 8.0 running under QEMU software emulation (1 vCPU). They are not hard real-time measurements, and nothing here is certified or a safety claim. The workload is synthetic.
 > QNX licence 4.6(i): this repository publishes no measured timing or performance results.
 
 ## Layout
@@ -42,7 +42,9 @@ python3 -m chronoshield serve capture.jsonl --presentation
 Rules judge each run against its own fault-free baseline. The priority-inversion scenario reports resource blocking by a holder that sleeps while holding the lock (mutex protocol PTHREAD_PRIO_NONE); it does not claim proved preemption. Incidents carry an evidence class (measured, observed downstream, inferred) and a suspected cause, never stated as proven. Honest history: the first timing table (7 ms deadline) did not fit a single emulated CPU and became 20 ms period, 15 ms deadline; the detection rules did not change in that step.
 
 ## Not built
-Secure target-to-host link (serial transport only). Separate overhead measurement.
+- Secure target-to-host link. The transport is plain serial, with no authentication, no encryption and no network path; everything runs locally on one machine.
+- A separate telemetry-overhead measurement.
+- A held-out scenario set.
 
 ## Licence
-Apache License 2.0. See `LICENSE` and `NOTICE`. Copyright 2026 Ahmed Alsharqwi (copyright holder name to be confirmed by the owner). Original code only; no QNX files.
+Apache License 2.0. See `LICENSE` and `NOTICE`. Copyright 2026 Ahmed Alsharqwi. Original code only; no QNX files.
