@@ -9,7 +9,7 @@ Real-time observability and fault analysis for QNX 8.0. Understand timing. Detec
 - `target/`: C sources for the four QNX programs (`cslog`, `sensor`, `controller`, `actuator`) and `cs_run.sh`
 - `chronoshield/`: Python host tools (protocol, store, analysis, replay, fixtures, server, presentation mode)
 - `dashboard/index.html`: local dashboard
-- `tests/test_all.py`: unit tests (some check private capture files and are skipped when `runs/` is absent)
+- `tests/test_all.py`: unit tests. On a clean clone the suite reports 51 passed and 19 skipped (measured Dec 9, 2026 on a clean clone). The 19 skipped tests are not failures: each one needs a recorded capture directory that is not in this repository, and each prints its reason in the skip message (`no recorded QNX captures`, `no target captures`, `no round-4 captures`, `no projected captures`). To run them, boot the QNX 8.0 target under QEMU as `docs/design.md` describes so the programs write their JSONL captures into `runs/`, or copy an existing capture set there.
 
 ## Build the target (needs your own QNX SDP 8.0 and your own licence)
 ```
@@ -33,6 +33,8 @@ python3 -m chronoshield serve /tmp/pi.jsonl --presentation
 ## Analyse and view (host, Python 3 only)
 ```
 python3 -m unittest discover tests
+# expected on a clean clone: 51 passed, 19 skipped. The skipped ones need the recorded QNX
+# captures in runs/ (see the Layout section); they are skipped, not failing.
 python3 -m chronoshield report capture.jsonl
 python3 -m chronoshield serve capture.jsonl --presentation
 ```
